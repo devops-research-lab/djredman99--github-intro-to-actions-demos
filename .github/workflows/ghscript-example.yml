@@ -29,6 +29,6 @@ jobs:
       uses: actions/github-script@v7
       with:
         github-token: ${{ steps.app-token.outputs.token }}
-        script: "let page = 1;\nlet repoList = [];\nwhile (true) {\n  const repos = await github.rest.repos.listForUser({\n    'djredman99',\n  });\n  if (repos.data.length === 0){\n    console.log('NO DATA');\n    break;\n  }\n  repoList = repoList.concat(repos.data);\n  console.log(repoList);\n  page++;\n}\nfor(let repo of repoList) {\n  // Access and print the custom property here\n  // For example: console.log(repo.name, repo.custom_property);\n}\n"
+        script: "let owner = \"djredman99\"\nlet page = 1;\nlet repoList = [];\nwhile (true) {\n  const repos = await github.rest.repos.listForUser({\n    owner,\n  });\n  if (repos.data.length === 0){\n    console.log('NO DATA');\n    break;\n  }\n  repoList = repoList.concat(repos.data);\n  console.log(repoList);\n  page++;\n}\nfor(let repo of repoList) {\n  // Access and print the custom property here\n  // For example: console.log(repo.name, repo.custom_property);\n}\n"
 'on':
   workflow_dispatch: null
