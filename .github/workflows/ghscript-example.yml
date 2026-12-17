@@ -1,73 +1,34 @@
 name: github-script action
-
-on:
-  workflow_dispatch:
-
-
 jobs:
-
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/create-github-app-token@v1
-        id: app-token
-        with:
-          app-id: ${{ vars.GH_APP_ID }}
-          private-key: ${{ secrets.GH_APP_KEY }}
-          
-      # Showing the repo object
-      - name: Get current repo details
-        uses: actions/github-script@v7
-        with:
-          github-token: ${{ steps.app-token.outputs.token }}
-          script: |
-            const repo = await github.rest.repos.get({
-              owner: context.repo.owner,
-              repo: context.repo.repo
-            });
-            console.log(repo.data);
+    - uses: actions/create-github-app-token@v1
+      id: app-token
+      with:
+        app-id: ${{ vars.GH_APP_ID }}
+        private-key: ${{ secrets.GH_APP_KEY }}
+    - name: Get current repo details
+      uses: actions/github-script@v7
+      with:
+        github-token: ${{ steps.app-token.outputs.token }}
+        script: "const repo = await github.rest.repos.get({\n  owner: context.repo.owner,\n  repo: context.repo.repo\n});\nconsole.log(repo.data);\n"
+    - name: Get repo permissions
+      uses: actions/github-script@v7
+      with:
+        github-token: ${{ steps.app-token.outputs.token }}
+        script: "const repo = await github.rest.repos.get({\n  owner: context.repo.owner,\n  repo: context.repo.repo\n});\nconsole.log(repo.data.permissions);\n"
+    - name: dump an object
+      uses: actions/github-script@v7
+      with:
+        github-token: ${{ steps.app-token.outputs.token }}
+        script: 'console.log(github.rest.orgs);
 
-      # displaying specific data within the repo object
-      - name: Get repo permissions
-        uses: actions/github-script@v7
-        with:
-          github-token: ${{ steps.app-token.outputs.token }}
-          script: |
-            const repo = await github.rest.repos.get({
-              owner: context.repo.owner,
-              repo: context.repo.repo
-            });
-            console.log(repo.data.permissions);
-
-      # outputing the rest object
-      - name: dump an object
-        uses: actions/github-script@v7
-        with:
-          github-token: ${{ steps.app-token.outputs.token }}
-          script: |    
-            console.log(github.rest.orgs);
-
-      - name: List Repos and Custom Properties
-        uses: actions/github-script@v7
-        with:
-          github-token: ${{ steps.app-token.outputs.token }}
-          script: |
-            let page = 1;
-            let repoList = [];
-            while (true) {
-              const repos = await github.rest.repos.listForUser({
-                'djredman99',
-              });
-              if (repos.data.length === 0){
-                console.log('NO DATA');
-                break;
-              }
-              repoList = repoList.concat(repos.data);
-              console.log(repoList);
-              page++;
-            }
-            for(let repo of repoList) {
-              // Access and print the custom property here
-              // For example: console.log(repo.name, repo.custom_property);
-            }
-            
+          '
+    - name: List Repos and Custom Properties
+      uses: actions/github-script@v7
+      with:
+        github-token: ${{ steps.app-token.outputs.token }}
+        script: "let page = 1;\nlet repoList = [];\nwhile (true) {\n  const repos = await github.rest.repos.listForUser({\n    'djredman99',\n  });\n  if (repos.data.length === 0){\n    console.log('NO DATA');\n    break;\n  }\n  repoList = repoList.concat(repos.data);\n  console.log(repoList);\n  page++;\n}\nfor(let repo of repoList) {\n  // Access and print the custom property here\n  // For example: console.log(repo.name, repo.custom_property);\n}\n"
+'on':
+  workflow_dispatch: null

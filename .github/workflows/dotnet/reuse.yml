@@ -1,10 +1,9 @@
 name: My reusable
-
-on:
-  workflow_call:
-  
 jobs:
   job1:
     runs-on: ubuntu-latest
     steps:
-      - run: echo "Hello"
+    - run: echo "Hello"
+'on':
+  workflow_dispatch: null
+  workflow_call: null
